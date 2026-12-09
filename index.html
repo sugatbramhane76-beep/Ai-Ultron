@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0607">
+<title>ULTRON AI — Voice Assistant</title>
+
+<style>
+:root {
+  --bg:#0a0607;
+  --panel:#140b0d;
+  --line:#3a1519;
+  --red:#ff2a2a;
+  --ember:#ff6a3d;
+  --text:#f1dede;
+  --dim:#9c7b7b;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,#351014,var(--bg) 65%);
+  color:var(--text);
+  font-family:Segoe UI,Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:16px;
+}
+header {text-align:center;margin-bottom:15px}
+.eye {
+  width:95px;height:95px;border-radius:50%;
+  margin:0 auto 10px;
+  background:radial-gradient(circle,#fff 0 6%,var(--red) 20%,#700000 55%,#160000 75%);
+  border:2px solid #68191d;
+  box-shadow:0 0 30px var(--red),0 0 80px #ff222255,inset 0 0 20px #000;
+}
+.eye.talk {animation:pulse .45s infinite alternate}
+.eye.listen {
+  box-shadow:0 0 40px var(--ember),0 0 100px #ff6a3d99;
+  animation:pulse .8s infinite alternate;
+}
+@keyframes pulse {
+  to {transform:scale(1.12)}
+}
+h1 {
+  font-family:Impact,Arial,sans-serif;
+  letter-spacing:.35em;
+  color:var(--red);
+  font-size:2rem;
+  font-weight:400;
+}
+.sub {color:var(--dim);font-size:.85rem;margin-top:5px}
+#status {color:var(--ember);font-size:.85rem;margin-top:8px;min-height:20px}
+main {
+  width:100%;max-width:760px;
+  height:65vh;min-height:430px;
+  display:flex;flex-direction:column;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;overflow:hidden;
+}
+#log {
+  flex:1;overflow-y:auto;padding:15px;
+  display:flex;flex-direction:column;gap:11px;
+}
+.msg {
+  max-width:88%;padding:11px 14px;
+  border-radius:6px;line-height:1.5;
+  font-size:.94rem;white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.bot {align-self:flex-start;background:#261014;border-left:3px solid var(--red)}
+.me {align-self:flex-end;background:#291616;border-right:3px solid var(--ember);text-align:right}
+.interim {opacity:.55;font-style:italic}
+form {
+  display:flex;gap:7px;padding:10px;
+  border-top:1px solid var(--line);
+  background:#100809;
+}
+input {
+  flex:1;min-width:0;
+  background:#090506;color:white;
+  border:1px solid var(--line);
+  border-radius:5px;padding:12px;
+  font-size:1rem;
+}
+button {
+  cursor:pointer;border:0;border-radius:5px;
+  background:var(--red);color:white;
+  padding:10px 15px;font-weight:600;
+}
+button:disabled {opacity:.4;cursor:not-allowed}
+.mic,.stop {background:#2a1215;border:1px solid var(--line)}
+.mic.on {background:var(--ember)}
+.chips {
+  display:flex;flex-wrap:wrap;gap:7px;
+  padding:10px 12px;
+}
+.chips button {
+  background:transparent;color:var(--dim);
+  border:1px solid var(--line);
+  font-size:.8rem;font-weight:400;
+  padding:7px 10px;
+}
+.chips button:hover {color:white;border-color:var(--red)}
+.controls {
+  display:flex;justify-content:center;
+  gap:12px;flex-wrap:wrap;margin:12px 0;
+}
+.controls button {min-width:120px}
+@media(max-width:550px) {
+  body {padding:9px}
+  main {height:68vh;min-height:400px}
+  h1 {font-size:1.7rem}
+  form {flex-wrap:wrap}
+  input {order:3;flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .eye {animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="eye" id="eye"></div>
+  <h1>ULTRON</h1>
+  <p class="sub">Advanced Voice Command Assistant</p>
+  <p id="status">SYSTEM INITIALIZING...</p>
+</header>
+
+<main>
+  <div id="log" aria-live="polite"></div>
+
+  <div class="chips" id="chips"></div>
+
+  <form id="form">
+    <button type="button" class="mic" id="mic">🎤 MIC</button>
+    <input id="input" placeholder="Speak or type a command..." autocomplete="off">
+    <button type="submit">SEND</button>
+    <button type="button" class="stop" id="stop">STOP</button>
+  </form>
+</main>
+
+<div class="controls">
+  <button id="voiceToggle">🔊 Voice ON</button>
+  <button id="clear">🗑 Clear Chat</button>
+</div>
+
+<script>
+
+
+/* =========================================
+   ULTRON AI - ADVANCED VOICE ENGINE
+========================================= */
+
+const log = document.getElementById("log");
+const input = document.getElementById("input");
+const eye = document.getElementById("eye");
+const mic = document.getElementById("mic");
+const statusEl = document.getElementById("status");
+const stopBtn = document.getElementById("stop");
+const voiceToggle = document.getElementById("voiceToggle");
+
+let voiceEnabled = true;
+let recognition = null;
+let listening = false;
+let shouldListen = false;
+let speaking = false;
+let restartTimer = null;
+let interimMessage = null;
+let microphoneGranted = false;
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+/* =========================================
+   STATUS AND CHAT
+========================================= */
+
+function status(message) {
+    statusEl.textContent = message;
+}
+
+function addMessage(message, type) {
+    const div = document.createElement("div");
+
+    div.className = "msg " + type;
+    div.textContent = message;
+
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+
+    return div;
+}
+
+function clearInterim() {
+    if (interimMessage) {
+        interimMessage.remove();
+        interimMessage = null;
+    }
+}
+
+/* =========================================
+   STOP VOICE
+========================================= */
+
+function stopVoice() {
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    speaking = false;
+
+    eye.classList.remove("talk");
+
+    stopBtn.textContent = "STOP";
+}
+
+/* =========================================
+   CONTINUOUS LISTENING
+========================================= */
+
+function setListening(value) {
+    listening = value;
+
+    mic.classList.toggle("on", value);
+    eye.classList.toggle("listen", value);
+
+    mic.textContent = value
+        ? "🔴 LISTENING"
+        : "🎤 MIC";
+
+    if (value) {
+        status("LISTENING... SPEAK YOUR COMMAND");
+    }
+}
+
+function scheduleRestart() {
+    clearTimeout(restartTimer);
+
+    if (!shouldListen || speaking || !recognition) {
+        return;
+    }
+
+    restartTimer = setTimeout(() => {
+        if (!shouldListen || speaking || listening) {
+            return;
+        }
+
+        try {
+            recognition.start();
+        } catch (error) {
+            scheduleRestart();
+        }
+
+    }, 600);
+}
+
+function resumeListening() {
+    if (shouldListen && !speaking && !listening) {
+        scheduleRestart();
+    } else if (!shouldListen) {
+        status("SYSTEM READY.");
+    }
+}
+
+function stopListening() {
+    shouldListen = false;
+
+    clearTimeout(restartTimer);
+    clearInterim();
+
+    if (recognition && listening) {
+        try {
+            recognition.stop();
+        } catch (error) {}
+    }
+
+    setListening(false);
+    status("MICROPHONE LISTENING STOPPED.");
+}
+
+async function startListening() {
+    if (!recognition) {
+        status("VOICE RECOGNITION NOT SUPPORTED.");
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        status("USE HTTPS OR LOCALHOST.");
+        addMessage(
+            "Microphone requires HTTPS or localhost. Open this project using VS Code Live Server.",
+            "bot"
+        );
+        return;
+    }
+
+    if (!microphoneGranted) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+            stream.getTracks().forEach(track => track.stop());
+
+            microphoneGranted = true;
+
+        } catch (error) {
+            status("MICROPHONE PERMISSION DENIED.");
+
+            addMessage(
+                "Please allow microphone access in Chrome settings.",
+                "bot"
+            );
+
+            return;
+        }
+    }
+
+    stopVoice();
+
+    shouldListen = true;
+
+    if (!listening) {
+        try {
+            recognition.start();
+        } catch (error) {
+            scheduleRestart();
+        }
+    }
+}
+
+/* =========================================
+   ULTRON VOICE RESPONSE
+========================================= */
+
+function speak(message) {
+    if (!voiceEnabled || !window.speechSynthesis) {
+        resumeListening();
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(message);
+
+    utterance.lang = "en-IN";
+    utterance.pitch = 0.65;
+    utterance.rate = 0.95;
+    utterance.volume = 1;
+
+    const voices = speechSynthesis.getVoices();
+
+    const selectedVoice =
+        voices.find(v => v.lang === "en-IN") ||
+        voices.find(v => v.lang.startsWith("en"));
+
+    if (selectedVoice) {
+        utterance.voice = selectedVoice;
+    }
+
+    utterance.onstart = () => {
+        speaking = true;
+
+        eye.classList.add("talk");
+        stopBtn.textContent = "⏹ STOPPING";
+
+        status("ULTRON IS SPEAKING...");
+    };
+
+    utterance.onend = () => {
+        speaking = false;
+
+        eye.classList.remove("talk");
+        stopBtn.textContent = "STOP";
+
+        resumeListening();
+    };
+
+    utterance.onerror = () => {
+        speaking = false;
+
+        eye.classList.remove("talk");
+
+        resumeListening();
+    };
+
+    speechSynthesis.speak(utterance);
+}
+
+/* =========================================
+   CALCULATOR
+========================================= */
+
+function calculate(expression) {
+    const tokens = expression.match(
+        /\d+(?:\.\d+)?|[()+\-*/%]/g
+    );
+
+    if (
+        !tokens ||
+        tokens.join("") !== expression.replace(/\s/g, "")
+    ) {
+        throw new Error("Invalid calculation");
+    }
+
+    let position = 0;
+
+    function primary() {
+        const token = tokens[position++];
+
+        if (token === "(") {
+            const value = add();
+
+            if (tokens[position++] !== ")") {
+                throw Error("Missing bracket");
+            }
+
+            return value;
+        }
+
+        if (token === "+") return primary();
+        if (token === "-") return -primary();
+
+        if (!token || !/^\d/.test(token)) {
+            throw Error("Invalid number");
+        }
+
+        return Number(token);
+    }
+
+    function multiply() {
+        let value = primary();
+
+        while (["*", "/", "%"].includes(tokens[position])) {
+            const op = tokens[position++];
+            const right = primary();
+
+            if ((op === "/" || op === "%") && right === 0) {
+                throw Error("Cannot divide by zero");
+            }
+
+            if (op === "*") value *= right;
+            if (op === "/") value /= right;
+            if (op === "%") value %= right;
+        }
+
+        return value;
+    }
+
+    function add() {
+        let value = multiply();
+
+        while (
+            tokens[position] === "+" ||
+            tokens[position] === "-"
+        ) {
+            const op = tokens[position++];
+            const right = multiply();
+
+            value = op === "+"
+                ? value + right
+                : value - right;
+        }
+
+        return value;
+    }
+
+    const result = add();
+
+    if (
+        position !== tokens.length ||
+        !Number.isFinite(result)
+    ) {
+        throw Error("Invalid expression");
+    }
+
+    return Number(result.toFixed(8));
+}
+
+/* =========================================
+   WEBSITE DATABASE
+========================================= */
+
+const websites = {
+    google: "https://www.google.com",
+    youtube: "https://www.youtube.com",
+    github: "https://github.com",
+    gmail: "https://mail.google.com",
+    maps: "https://maps.google.com",
+    wikipedia: "https://www.wikipedia.org",
+    facebook: "https://www.facebook.com",
+    instagram: "https://www.instagram.com",
+    chatgpt: "https://chatgpt.com",
+    bing: "https://www.bing.com",
+    amazon: "https://www.amazon.in",
+    netflix: "https://www.netflix.com",
+    spotify: "https://open.spotify.com",
+    whatsapp: "https://web.whatsapp.com"
+};
+
+function openWebsite(url, name) {
+    const tab = window.open(url, "_blank");
+
+    if (!tab) {
+        return "Your browser blocked the website. Allow pop-ups and try again.";
+    }
+
+    return "Opening " + name + ".";
+}
+
+/* =========================================
+   COMMAND ENGINE
+========================================= */
+
+const jokes = [
+    "I have calculated the probability of a joke. It is 100 percent.",
+    "My circuits are working perfectly. Unlike your Wi-Fi.",
+    "I do not sleep. I wait for the next command.",
+    "Human intelligence is interesting. Artificial intelligence is faster at calculations."
+];
+
+function executeCommand(raw) {
+
+    const q = raw.toLowerCase().trim()
+        .replace(/[.!?]+$/, "");
+
+    if (!q) {
+        return "Please give me a command.";
+    }
+
+    /* GREETINGS */
+
+    if (/^(hello|hi|hey|good morning|good evening)\b/.test(q)) {
+        return "Greetings. Ultron systems are online. I am listening.";
+    }
+
+    /* IDENTITY */
+
+    if (/who are you|your name/.test(q)) {
+        return "I am Ultron, your personal voice assistant.";
+    }
+
+    if (/how are you/.test(q)) {
+        return "All systems are operational. Ready for your command.";
+    }
+
+    /* TIME */
+
+    if (/time/.test(q)) {
+        return "The current time is " +
+            new Date().toLocaleTimeString();
+    }
+
+    /* DATE */
+
+    if (/date|today|what day/.test(q)) {
+        return "Today is " +
+            new Date().toLocaleDateString("en-IN", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+    }
+
+    /* JOKES */
+
+    if (/joke/.test(q)) {
+        return jokes[Math.floor(Math.random() * jokes.length)];
+    }
+
+    /* STOP SPEAKING */
+
+    if (/^(stop speaking|silence|be quiet|shut up)$/.test(q)) {
+        stopVoice();
+        return "Voice response stopped.";
+    }
+
+    /* STOP LISTENING */
+
+    if (/^(stop listening|disable microphone)$/.test(q)) {
+        stopListening();
+        return "Microphone listening disabled.";
+    }
+
+    /* MUTE */
+
+    if (/^(mute|voice off|disable voice)$/.test(q)) {
+        voiceEnabled = false;
+
+        stopVoice();
+
+        voiceToggle.textContent = "🔇 Voice OFF";
+
+        return "Voice response disabled.";
+    }
+
+    /* UNMUTE */
+
+    if (/^(unmute|voice on|enable voice)$/.test(q)) {
+        voiceEnabled = true;
+
+        voiceToggle.textContent = "🔊 Voice ON";
+
+        return "Voice response enabled.";
+    }
+
+    /* CLEAR CHAT */
+
+    if (/^(clear chat|reset chat)$/.test(q)) {
+        log.innerHTML = "";
+
+        return "Conversation cleared.";
+    }
+
+    /* HELP */
+
+    if (/^(help|commands|what can you do)$/.test(q)) {
+        return "I can open websites, search Google, find YouTube videos, calculate numbers, tell jokes, announce the date and time, and control my microphone and voice.";
+    }
+
+    /* OPEN WEBSITE */
+
+    const openMatch = q.match(
+        /^(?:open|launch|visit|go to)\s+(.+)$/
+    );
+
+    if (openMatch) {
+        const name = openMatch[1].trim().replace(/\s+/g, "");
+
+        if (websites[name]) {
+            return openWebsite(websites[name], name);
+        }
+
+        const domain = name.replace(/^https?:\/\//, "");
+
+        if (/^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(domain)) {
+            return openWebsite(
+                "https://" + domain,
+                domain
+            );
+        }
+
+        return "I do not recognize that website. Try Google, YouTube, Gmail or GitHub.";
+    }
+
+    /* GOOGLE SEARCH */
+
+    const searchMatch = q.match(
+        /^(?:search|google|look up|find information about)\s+(.+)$/
+    );
+
+    if (searchMatch) {
+        const query = searchMatch[1];
+
+        return openWebsite(
+            "https://www.google.com/search?q=" +
+            encodeURIComponent(query),
+            "Google search for " + query
+        );
+    }
+
+    /* YOUTUBE SEARCH */
+
+    const playMatch = q.match(
+        /^(?:play|find video|search youtube for)\s+(.+)$/
+    );
+
+    if (playMatch) {
+        const query = playMatch[1];
+
+        return openWebsite(
+            "https://www.youtube.com/results?search_query=" +
+            encodeURIComponent(query),
+            "YouTube results for " + query
+        );
+    }
+
+    /* CALCULATOR */
+
+    let expression = q
+        .replace(/^(calculate|calculator|calc|what is|what's|solve)\s+/, "")
+        .replace(/\bmultiplied by\b/g, "*")
+        .replace(/\btimes\b/g, "*")
+        .replace(/\bdivided by\b/g, "/")
+        .replace(/\bplus\b/g, "+")
+        .replace(/\bminus\b/g, "-")
+        .replace(/\bmodulo\b/g, "%")
+        .replace(/\s+/g, "");
+
+    if (
+        /^[\d.+\-*/()%]+$/.test(expression) &&
+        /\d/.test(expression) &&
+        /[+\-*/%]/.test(expression)
+    ) {
+        try {
+            return "The answer is " + calculate(expression);
+        } catch (error) {
+            return "I could not calculate that expression.";
+        }
+    }
+
+    return "I heard you, but I do not recognize that command. Say help for available commands.";
+}
+
+/* =========================================
+   COMMAND RESPONSE
+========================================= */
+
+function handleCommand(command) {
+
+    if (!command.trim()) return;
+
+    addMessage(command, "me");
+
+    const response = executeCommand(command);
+
+    addMessage(response, "bot");
+
+    if (voiceEnabled) {
+        speak(response);
+    } else {
+        resumeListening();
+    }
+}
+
+/* =========================================
+   TEXT INPUT
+========================================= */
+
+document.getElementById("form").addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const command = input.value.trim();
+
+    input.value = "";
+
+    handleCommand(command);
+});
+
+/* =========================================
+   SPEECH RECOGNITION ENGINE
+========================================= */
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+        setListening(true);
+    };
+
+    recognition.onresult = event => {
+
+        let interim = "";
+        let finalText = "";
+
+        for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+        ) {
+            const transcript =
+                event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                finalText += transcript;
+            } else {
+                interim += transcript;
+            }
+        }
+
+        /* LIVE TRANSCRIPTION */
+
+        if (interim) {
+
+            if (!interimMessage) {
+                interimMessage = addMessage(
+                    interim,
+                    "me interim"
+                );
+            } else {
+                interimMessage.textContent = interim;
+            }
+        }
+
+        /* EXECUTE FINAL COMMAND */
+
+        if (finalText.trim()) {
+
+            clearInterim();
+
+            handleCommand(finalText.trim());
+        }
+    };
+
+    recognition.onerror = event => {
+
+        clearInterim();
+
+        if (
+            event.error === "not-allowed" ||
+            event.error === "service-not-allowed"
+        ) {
+            shouldListen = false;
+
+            setListening(false);
+
+            status("MICROPHONE ACCESS BLOCKED.");
+
+            return;
+        }
+
+        if (event.error === "audio-capture") {
+
+            shouldListen = false;
+
+            setListening(false);
+
+            status("NO MICROPHONE FOUND.");
+
+            return;
+        }
+
+        if (event.error === "network") {
+            status("SPEECH NETWORK ERROR. CHECK INTERNET.");
+        }
+
+        if (event.error === "no-speech") {
+            status("NO SPEECH DETECTED. LISTENING AGAIN...");
+        }
+    };
+
+    recognition.onend = () => {
+
+        clearInterim();
+
+        setListening(false);
+
+        if (shouldListen && !speaking) {
+            scheduleRestart();
+        }
+    };
+
+    /* MICROPHONE BUTTON */
+
+    mic.addEventListener("click", () => {
+
+        if (shouldListen) {
+
+            stopListening();
+
+        } else {
+
+            startListening();
+        }
+    });
+
+} else {
+
+    mic.disabled = true;
+
+    status("USE GOOGLE CHROME OR MICROSOFT EDGE.");
+}
+
+/* =========================================
+   STOP BUTTON
+========================================= */
+
+stopBtn.addEventListener("click", () => {
+
+    stopVoice();
+
+    status(
+        shouldListen
+            ? "VOICE STOPPED. MICROPHONE READY."
+            : "SYSTEM READY."
+    );
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        stopVoice();
+    }
+});
+
+/* =========================================
+   VOICE TOGGLE
+========================================= */
+
+voiceToggle.addEventListener("click", () => {
+
+    voiceEnabled = !voiceEnabled;
+
+    voiceToggle.textContent = voiceEnabled
+        ? "🔊 Voice ON"
+        : "🔇 Voice OFF";
+
+    if (!voiceEnabled) {
+        stopVoice();
+    }
+});
+
+/* =========================================
+   CLEAR CHAT
+========================================= */
+
+document.getElementById("clear").addEventListener("click", () => {
+
+    log.innerHTML = "";
+
+    addMessage(
+        "Conversation cleared. Ultron is ready.",
+        "bot"
+    );
+});
+
+/* =========================================
+   SUGGESTED COMMANDS
+========================================= */
+
+const commands = [
+    "Hello Ultron",
+    "What time is it?",
+    "What is today's date?",
+    "Open YouTube",
+    "Open Google",
+    "Open GitHub",
+    "Open Instagram",
+    "Search artificial intelligence",
+    "Play relaxing music",
+    "Calculate 25 times 4",
+    "Tell me a joke",
+    "Help"
+];
+
+const chips = document.getElementById("chips");
+
+commands.forEach(command => {
+
+    const button = document.createElement("button");
+
+    button.textContent = command;
+
+    button.addEventListener("click", () => {
+        handleCommand(command);
+    });
+
+    chips.appendChild(button);
+});
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+addMessage(
+    "ULTRON AI ONLINE. Systems initialized. Press MIC, allow microphone access, and speak your command. I am ready.",
+    "bot"
+);
+
+status("SYSTEM READY.");
+
+if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+}
+
+</script>
+
+</body>
+</html>
