@@ -179,6 +179,136 @@ const SpeechRecognition =
     window.webkitSpeechRecognition;
 
 /* =========================================
+   ULTRON — FEMALE AI VOICE ENGINE
+========================================= */
+
+let femaleVoice = null;
+
+function loadFemaleVoice() {
+
+    if (!window.speechSynthesis) return;
+
+    const voices = speechSynthesis.getVoices();
+
+    // Preferred female voices
+    const preferredVoices = [
+        "Microsoft Heera",
+        "Microsoft Neerja",
+        "Google UK English Female",
+        "Samantha",
+        "Microsoft Zira",
+        "Google US English"
+    ];
+
+    // Find preferred voice
+    femaleVoice = null;
+
+    for (const preferred of preferredVoices) {
+
+        femaleVoice = voices.find(voice =>
+            voice.name.toLowerCase().includes(
+                preferred.toLowerCase()
+            )
+        );
+
+        if (femaleVoice) break;
+    }
+
+    // Female-sounding voice fallback
+    if (!femaleVoice) {
+
+        femaleVoice = voices.find(voice =>
+            /female|zira|heera|neerja|samantha/i.test(voice.name) &&
+            voice.lang.toLowerCase().startsWith("en")
+        );
+    }
+
+    // English fallback
+    if (!femaleVoice) {
+        femaleVoice = voices.find(voice =>
+            voice.lang.toLowerCase() === "en-in"
+        );
+    }
+
+    if (!femaleVoice) {
+        femaleVoice = voices.find(voice =>
+            voice.lang.toLowerCase().startsWith("en")
+        );
+    }
+}
+
+// Load voices (Chrome may load them asynchronously)
+if (window.speechSynthesis) {
+
+    loadFemaleVoice();
+
+    speechSynthesis.onvoiceschanged = loadFemaleVoice;
+}
+
+function speak(message) {
+
+    if (!voiceEnabled || !window.speechSynthesis) {
+        resumeListening();
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(message);
+
+    // Female AI voice settings
+    utterance.lang = "en-IN";
+    utterance.pitch = 1.12;
+    utterance.rate = 0.90;
+    utterance.volume = 1;
+
+    if (!femaleVoice) {
+        loadFemaleVoice();
+    }
+
+    if (femaleVoice) {
+        utterance.voice = femaleVoice;
+        utterance.lang = femaleVoice.lang;
+    }
+
+    utterance.onstart = () => {
+
+        speaking = true;
+
+        eye.classList.add("talk");
+
+        stopBtn.textContent = "⏹ STOPPING";
+
+        status("ULTRON FEMALE AI SPEAKING...");
+    };
+
+    utterance.onend = () => {
+
+        speaking = false;
+
+        eye.classList.remove("talk");
+
+        stopBtn.textContent = "STOP";
+
+        resumeListening();
+    };
+
+    utterance.onerror = () => {
+
+        speaking = false;
+
+        eye.classList.remove("talk");
+
+        stopBtn.textContent = "STOP";
+
+        resumeListening();
+    };
+
+    speechSynthesis.speak(utterance);
+}
+
+
+/* =========================================
    STATUS AND CHAT
 ========================================= */
 
