@@ -4,158 +4,822 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0607">
-<title>ULTRON AI — Voice Assistant</title>
+<meta name="theme-color" content="#020914">
+
+<title>ULTRON AI — Advanced Voice Assistant</title>
 
 <style>
 :root {
-  --bg:#0a0607;
-  --panel:#140b0d;
-  --line:#3a1519;
-  --red:#ff2a2a;
-  --ember:#ff6a3d;
-  --text:#f1dede;
-  --dim:#9c7b7b;
+    --bg:#020914;
+    --panel:rgba(3,15,31,.94);
+    --blue:#00bfff;
+    --cyan:#00f0ff;
+    --light:#a8f4ff;
+    --gold:#ffb52e;
+    --red:#ff3045;
+    --text:#e4f8ff;
+    --dim:#7197b5;
+    --line:rgba(0,190,255,.35);
 }
-* {box-sizing:border-box;margin:0;padding:0}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
 body {
-  min-height:100vh;
-  background:radial-gradient(ellipse at 50% 0%,#351014,var(--bg) 65%);
-  color:var(--text);
-  font-family:Segoe UI,Arial,sans-serif;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:16px;
+    min-height:100vh;
+    padding:18px;
+    overflow-x:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:var(--text);
+    font-family:"Segoe UI",Arial,sans-serif;
+
+    background:
+      radial-gradient(ellipse at 50% 38%,
+        rgba(0,145,255,.24),transparent 45%),
+      radial-gradient(circle at 10% 10%,
+        rgba(0,220,255,.12),transparent 28%),
+      radial-gradient(circle at 90% 85%,
+        rgba(0,100,255,.15),transparent 30%),
+      linear-gradient(135deg,#01040b,#06172a,#020812);
 }
-header {text-align:center;margin-bottom:15px}
-.eye {
-  width:95px;height:95px;border-radius:50%;
-  margin:0 auto 10px;
-  background:radial-gradient(circle,#fff 0 6%,var(--red) 20%,#700000 55%,#160000 75%);
-  border:2px solid #68191d;
-  box-shadow:0 0 30px var(--red),0 0 80px #ff222255,inset 0 0 20px #000;
+
+/* BACKGROUND GRID */
+
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-2;
+    background-image:
+        linear-gradient(rgba(0,190,255,.07) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,190,255,.07) 1px,transparent 1px);
+    background-size:40px 40px;
+    animation:gridMove 20s linear infinite;
 }
-.eye.talk {animation:pulse .45s infinite alternate}
-.eye.listen {
-  box-shadow:0 0 40px var(--ember),0 0 100px #ff6a3d99;
-  animation:pulse .8s infinite alternate;
+
+@keyframes gridMove {
+    to {background-position:40px 40px;}
 }
-@keyframes pulse {
-  to {transform:scale(1.12)}
+
+/* SCANNING EFFECT */
+
+.scanline {
+    position:fixed;
+    left:0;
+    width:100%;
+    height:120px;
+    top:-150px;
+    pointer-events:none;
+    z-index:10;
+    background:linear-gradient(
+        transparent,
+        rgba(0,190,255,.07),
+        rgba(0,220,255,.15),
+        transparent
+    );
+    animation:scan 7s linear infinite;
 }
+
+@keyframes scan {
+    to {top:110%;}
+}
+
+/* CORNER HUD */
+
+.corner {
+    position:fixed;
+    width:85px;
+    height:85px;
+    border-color:var(--cyan);
+    opacity:.55;
+    pointer-events:none;
+}
+
+.top-left {
+    top:12px;
+    left:12px;
+    border-top:2px solid;
+    border-left:2px solid;
+}
+
+.top-right {
+    top:12px;
+    right:12px;
+    border-top:2px solid;
+    border-right:2px solid;
+}
+
+.bottom-left {
+    bottom:12px;
+    left:12px;
+    border-bottom:2px solid;
+    border-left:2px solid;
+}
+
+.bottom-right {
+    bottom:12px;
+    right:12px;
+    border-bottom:2px solid;
+    border-right:2px solid;
+}
+
+/* HEADER */
+
+header {
+    width:100%;
+    text-align:center;
+    margin-bottom:14px;
+    position:relative;
+}
+
+.brand {
+    font-size:.7rem;
+    letter-spacing:5px;
+    color:var(--cyan);
+    text-shadow:0 0 12px var(--cyan);
+    margin-bottom:12px;
+}
+
+/* ARC REACTOR STYLE CORE */
+
+.reactor {
+    width:125px;
+    height:125px;
+    margin:12px auto 18px;
+    position:relative;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+      radial-gradient(circle,
+        #ffffff 0%,
+        #d5fbff 5%,
+        #00eaff 13%,
+        #0784bd 27%,
+        #063b68 43%,
+        #020d20 60%,
+        transparent 70%);
+
+    border:2px solid var(--cyan);
+
+    box-shadow:
+        0 0 12px var(--cyan),
+        0 0 30px rgba(0,190,255,.7),
+        0 0 65px rgba(0,150,255,.4),
+        inset 0 0 22px var(--blue);
+
+    animation:reactorGlow 3s ease-in-out infinite alternate;
+}
+
+.reactor::before {
+    content:"";
+    position:absolute;
+    inset:-12px;
+    border-radius:50%;
+    border:2px solid transparent;
+    border-top-color:var(--cyan);
+    border-bottom-color:var(--blue);
+    animation:rotate 5s linear infinite;
+}
+
+.reactor::after {
+    content:"";
+    position:absolute;
+    inset:-22px;
+    border-radius:50%;
+    border:1px dashed rgba(0,230,255,.8);
+    animation:rotate 12s linear infinite reverse;
+}
+
+.core {
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:white;
+    box-shadow:
+        0 0 15px white,
+        0 0 35px var(--cyan),
+        0 0 65px var(--blue);
+}
+
+@keyframes rotate {
+    to {transform:rotate(360deg);}
+}
+
+@keyframes reactorGlow {
+    to {
+        filter:brightness(1.45);
+        transform:scale(1.04);
+    }
+}
+
+.reactor.talk {
+    animation:talkPulse .3s infinite alternate;
+}
+
+.reactor.listen {
+    box-shadow:
+        0 0 20px var(--cyan),
+        0 0 55px var(--cyan),
+        0 0 100px var(--blue);
+}
+
+@keyframes talkPulse {
+    to {transform:scale(1.1);}
+}
+
 h1 {
-  font-family:Impact,Arial,sans-serif;
-  letter-spacing:.35em;
-  color:var(--red);
-  font-size:2rem;
-  font-weight:400;
+    font-family:Impact,Arial,sans-serif;
+    font-size:3rem;
+    letter-spacing:.45em;
+    color:#e8fbff;
+    text-shadow:
+        0 0 8px var(--cyan),
+        0 0 22px var(--blue),
+        0 0 45px #008cff;
 }
-.sub {color:var(--dim);font-size:.85rem;margin-top:5px}
-#status {color:var(--ember);font-size:.85rem;margin-top:8px;min-height:20px}
+
+.subtitle {
+    color:var(--cyan);
+    font-size:.78rem;
+    letter-spacing:4px;
+    margin-top:9px;
+}
+
+#status {
+    margin-top:12px;
+    min-height:20px;
+    color:var(--gold);
+    font-size:.8rem;
+    letter-spacing:2px;
+    text-shadow:0 0 12px var(--gold);
+}
+
+/* TOP INFORMATION */
+
+.system-info {
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:22px;
+    margin:15px 0;
+    font-size:.68rem;
+    letter-spacing:1px;
+    color:var(--dim);
+}
+
+.system-info span::before {
+    content:"● ";
+    color:#00ff99;
+    text-shadow:0 0 10px #00ff99;
+}
+
+/* MAIN LAYOUT */
+
+.dashboard {
+    width:100%;
+    max-width:1150px;
+    display:grid;
+    grid-template-columns:190px minmax(0,1fr) 190px;
+    gap:12px;
+    align-items:stretch;
+}
+
+/* SIDE HUD PANELS */
+
+.side-panel {
+    background:rgba(3,17,34,.78);
+    border:1px solid var(--line);
+    padding:15px;
+    border-radius:8px;
+    min-width:0;
+    box-shadow:0 0 18px rgba(0,170,255,.08);
+}
+
+.side-title {
+    color:var(--cyan);
+    font-size:.68rem;
+    letter-spacing:2px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+    margin-bottom:14px;
+}
+
+.hud-item {
+    padding:11px 0;
+    border-bottom:1px solid rgba(0,180,255,.12);
+}
+
+.hud-label {
+    font-size:.65rem;
+    color:var(--dim);
+    letter-spacing:1px;
+    margin-bottom:6px;
+}
+
+.hud-value {
+    color:#e4faff;
+    font-size:.85rem;
+}
+
+.hud-value.active {
+    color:#00ffac;
+}
+
+.hud-value.warning {
+    color:var(--gold);
+}
+
+/* CIRCULAR DECORATION */
+
+.mini-reactor {
+    width:85px;
+    height:85px;
+    margin:18px auto;
+    border:2px solid var(--blue);
+    border-radius:50%;
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    box-shadow:0 0 20px rgba(0,190,255,.4);
+}
+
+.mini-reactor::before {
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px dashed var(--cyan);
+    border-radius:50%;
+    animation:rotate 8s linear infinite;
+}
+
+.mini-reactor span {
+    color:var(--cyan);
+    font-size:.7rem;
+    letter-spacing:1px;
+}
+
+/* CHAT PANEL */
+
 main {
-  width:100%;max-width:760px;
-  height:65vh;min-height:430px;
-  display:flex;flex-direction:column;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:9px;overflow:hidden;
+    height:65vh;
+    min-height:450px;
+    width:100%;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    background:var(--panel);
+    border:1px solid rgba(0,205,255,.5);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:
+        0 0 25px rgba(0,180,255,.15),
+        0 0 65px rgba(0,0,0,.7);
+    backdrop-filter:blur(15px);
 }
+
+.panel-header {
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    background:rgba(0,140,220,.1);
+    border-bottom:1px solid var(--line);
+    color:var(--cyan);
+    font-size:.72rem;
+    letter-spacing:2px;
+}
+
+.online {
+    color:#00ffac;
+}
+
+/* CHAT MESSAGES */
+
 #log {
-  flex:1;overflow-y:auto;padding:15px;
-  display:flex;flex-direction:column;gap:11px;
+    flex:1;
+    overflow-y:auto;
+    padding:17px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    scroll-behavior:smooth;
 }
+
+#log::-webkit-scrollbar {
+    width:5px;
+}
+
+#log::-webkit-scrollbar-thumb {
+    background:var(--blue);
+    border-radius:10px;
+}
+
 .msg {
-  max-width:88%;padding:11px 14px;
-  border-radius:6px;line-height:1.5;
-  font-size:.94rem;white-space:pre-wrap;
-  overflow-wrap:anywhere;
+    max-width:88%;
+    padding:12px 15px;
+    border-radius:6px;
+    line-height:1.55;
+    font-size:.92rem;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    animation:messageIn .25s ease;
 }
-.bot {align-self:flex-start;background:#261014;border-left:3px solid var(--red)}
-.me {align-self:flex-end;background:#291616;border-right:3px solid var(--ember);text-align:right}
-.interim {opacity:.55;font-style:italic}
-form {
-  display:flex;gap:7px;padding:10px;
-  border-top:1px solid var(--line);
-  background:#100809;
+
+@keyframes messageIn {
+    from {
+        opacity:0;
+        transform:translateY(8px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
 }
-input {
-  flex:1;min-width:0;
-  background:#090506;color:white;
-  border:1px solid var(--line);
-  border-radius:5px;padding:12px;
-  font-size:1rem;
+
+.bot {
+    align-self:flex-start;
+    background:rgba(0,130,190,.14);
+    border-left:3px solid var(--cyan);
+    box-shadow:0 0 12px rgba(0,200,255,.06);
 }
-button {
-  cursor:pointer;border:0;border-radius:5px;
-  background:var(--red);color:white;
-  padding:10px 15px;font-weight:600;
+
+.me {
+    align-self:flex-end;
+    background:rgba(0,100,200,.19);
+    border-right:3px solid var(--blue);
+    text-align:right;
 }
-button:disabled {opacity:.4;cursor:not-allowed}
-.mic,.stop {background:#2a1215;border:1px solid var(--line)}
-.mic.on {background:var(--ember)}
+
+.interim {
+    opacity:.55;
+    font-style:italic;
+}
+
+/* SUGGESTED COMMANDS */
+
 .chips {
-  display:flex;flex-wrap:wrap;gap:7px;
-  padding:10px 12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    padding:11px;
+    border-top:1px solid var(--line);
+    background:rgba(0,12,25,.9);
 }
+
 .chips button {
-  background:transparent;color:var(--dim);
-  border:1px solid var(--line);
-  font-size:.8rem;font-weight:400;
-  padding:7px 10px;
+    padding:7px 10px;
+    background:transparent;
+    color:#9fd9f5;
+    font-size:.75rem;
+    font-weight:400;
+    border:1px solid rgba(0,190,255,.3);
 }
-.chips button:hover {color:white;border-color:var(--red)}
+
+.chips button:hover {
+    color:white;
+    border-color:var(--cyan);
+}
+
+/* INPUT FORM */
+
+form {
+    display:flex;
+    gap:8px;
+    padding:12px;
+    background:rgba(1,7,17,.98);
+    border-top:1px solid var(--line);
+}
+
+input {
+    flex:1;
+    min-width:0;
+    padding:12px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    background:#020a16;
+    color:white;
+    font-size:.95rem;
+    outline:none;
+}
+
+input:focus {
+    border-color:var(--cyan);
+    box-shadow:0 0 12px rgba(0,190,255,.3);
+}
+
+button {
+    cursor:pointer;
+    padding:10px 14px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    background:linear-gradient(135deg,#07507d,#092342);
+    color:white;
+    font-weight:600;
+    transition:.2s;
+}
+
+button:hover {
+    border-color:var(--cyan);
+    box-shadow:0 0 15px rgba(0,190,255,.35);
+    transform:translateY(-1px);
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+.send {
+    background:linear-gradient(135deg,#007eb8,#03426c);
+}
+
+.mic,.stop {
+    background:#092038;
+}
+
+.mic.on {
+    background:#a30e2b;
+    border-color:var(--red);
+    box-shadow:0 0 15px var(--red);
+}
+
+/* CONTROL BUTTONS */
+
 .controls {
-  display:flex;justify-content:center;
-  gap:12px;flex-wrap:wrap;margin:12px 0;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:17px 0;
 }
-.controls button {min-width:120px}
-@media(max-width:550px) {
-  body {padding:9px}
-  main {height:68vh;min-height:400px}
-  h1 {font-size:1.7rem}
-  form {flex-wrap:wrap}
-  input {order:3;flex-basis:100%}
+
+.controls button {
+    min-width:145px;
 }
+
+.voice-toggle {
+    border-color:var(--gold);
+    color:var(--gold);
+}
+
+.clear-btn {
+    border-color:var(--red);
+}
+
+/* FOOTER */
+
+.footer {
+    text-align:center;
+    color:#668da9;
+    font-size:.68rem;
+    letter-spacing:3px;
+    margin:8px 0 15px;
+}
+
+/* MOBILE */
+
+@media(max-width:950px) {
+    .dashboard {
+        grid-template-columns:1fr;
+    }
+
+    .side-panel {
+        display:none;
+    }
+
+    main {
+        max-width:850px;
+    }
+}
+
+@media(max-width:600px) {
+    body {
+        padding:10px;
+    }
+
+    h1 {
+        font-size:2.2rem;
+    }
+
+    .reactor {
+        width:95px;
+        height:95px;
+    }
+
+    main {
+        height:65vh;
+        min-height:420px;
+    }
+
+    form {
+        flex-wrap:wrap;
+    }
+
+    input {
+        order:3;
+        flex-basis:100%;
+    }
+
+    .msg {
+        max-width:95%;
+    }
+
+    .system-info {
+        gap:10px;
+        font-size:.58rem;
+    }
+
+    .corner {
+        width:40px;
+        height:40px;
+    }
+}
+
 @media(prefers-reduced-motion:reduce) {
-  .eye {animation:none!important}
+    *,*::before,*::after {
+        animation:none!important;
+        scroll-behavior:auto!important;
+    }
 }
 </style>
 </head>
 
 <body>
 
+<div class="scanline"></div>
+
+<div class="corner top-left"></div>
+<div class="corner top-right"></div>
+<div class="corner bottom-left"></div>
+<div class="corner bottom-right"></div>
+
 <header>
-  <div class="eye" id="eye"></div>
-  <h1>ULTRON</h1>
-  <p class="sub">Advanced Voice Command Assistant</p>
-  <p id="status">SYSTEM INITIALIZING...</p>
+
+    <p class="brand">STARK INDUSTRIES • ADVANCED SYSTEMS</p>
+
+    <div class="reactor" id="eye">
+        <div class="core"></div>
+    </div>
+
+    <h1>ULTRON</h1>
+
+    <p class="subtitle">
+        ADVANCED ARTIFICIAL INTELLIGENCE
+    </p>
+
+    <p id="status">SYSTEM INITIALIZING...</p>
+
+    <div class="system-info">
+        <span>CORE ONLINE</span>
+        <span>VOICE READY</span>
+        <span>HUD ACTIVE</span>
+        <span>SECURE MODE</span>
+    </div>
+
 </header>
 
-<main>
-  <div id="log" aria-live="polite"></div>
+<div class="dashboard">
 
-  <div class="chips" id="chips"></div>
+    <!-- LEFT HUD -->
 
-  <form id="form">
-    <button type="button" class="mic" id="mic">🎤 MIC</button>
-    <input id="input" placeholder="Speak or type a command..." autocomplete="off">
-    <button type="submit">SEND</button>
-    <button type="button" class="stop" id="stop">STOP</button>
-  </form>
-</main>
+    <aside class="side-panel">
+
+        <p class="side-title">◈ SYSTEM MONITOR</p>
+
+        <div class="hud-item">
+            <p class="hud-label">AI CORE</p>
+            <p class="hud-value active">OPERATIONAL</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">VOICE ENGINE</p>
+            <p class="hud-value" id="voiceState">READY</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">MICROPHONE</p>
+            <p class="hud-value" id="micState">STANDBY</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">INTERFACE</p>
+            <p class="hud-value active">CONNECTED</p>
+        </div>
+
+        <div class="mini-reactor">
+            <span>ULTRON</span>
+        </div>
+
+        <p class="hud-label" style="text-align:center">
+            ENERGY CORE
+        </p>
+
+    </aside>
+
+    <!-- MAIN CHAT -->
+
+    <main>
+
+        <div class="panel-header">
+            <span>◈ ULTRON COMMAND CENTRE</span>
+            <span class="online">● ONLINE</span>
+        </div>
+
+        <div id="log" aria-live="polite"></div>
+
+        <div class="chips" id="chips"></div>
+
+        <form id="form">
+
+            <button type="button" class="mic" id="mic">
+                🎤 MIC
+            </button>
+
+            <input
+                id="input"
+                placeholder="Speak or enter your command..."
+                autocomplete="off"
+            >
+
+            <button type="submit" class="send">
+                SEND
+            </button>
+
+            <button type="button" class="stop" id="stop">
+                STOP
+            </button>
+
+        </form>
+
+    </main>
+
+    <!-- RIGHT HUD -->
+
+    <aside class="side-panel">
+
+        <p class="side-title">◈ SYSTEM DETAILS</p>
+
+        <div class="hud-item">
+            <p class="hud-label">CURRENT TIME</p>
+            <p class="hud-value" id="clock">--:--:--</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">CURRENT DATE</p>
+            <p class="hud-value" id="date">--</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">AI MODE</p>
+            <p class="hud-value active">ASSISTANT</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">SECURITY</p>
+            <p class="hud-value active">ACTIVE</p>
+        </div>
+
+        <div class="hud-item">
+            <p class="hud-label">COMMAND STATUS</p>
+            <p class="hud-value warning" id="commandState">WAITING</p>
+        </div>
+
+    </aside>
+
+</div>
 
 <div class="controls">
-  <button id="voiceToggle">🔊 Voice ON</button>
-  <button id="clear">🗑 Clear Chat</button>
+
+    <button id="voiceToggle" class="voice-toggle">
+        🔊 VOICE ON
+    </button>
+
+    <button id="clear" class="clear-btn">
+        🗑 CLEAR CHAT
+    </button>
+
 </div>
+
+<p class="footer">
+    ULTRON AI SYSTEMS • STARK-INSPIRED COMMAND INTERFACE
+</p>
 
 <script>
 
-
-/* =========================================
-   ULTRON AI - ADVANCED VOICE ENGINE
-========================================= */
+/* =====================================
+   ULTRON INITIALIZATION
+===================================== */
 
 const log = document.getElementById("log");
 const input = document.getElementById("input");
@@ -164,6 +828,13 @@ const mic = document.getElementById("mic");
 const statusEl = document.getElementById("status");
 const stopBtn = document.getElementById("stop");
 const voiceToggle = document.getElementById("voiceToggle");
+const form = document.getElementById("form");
+
+const voiceState = document.getElementById("voiceState");
+const micState = document.getElementById("micState");
+const clockEl = document.getElementById("clock");
+const dateEl = document.getElementById("date");
+const commandState = document.getElementById("commandState");
 
 let voiceEnabled = true;
 let recognition = null;
@@ -178,9 +849,34 @@ const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-/* =========================================
-   ULTRON — FEMALE AI VOICE ENGINE
-========================================= */
+
+/* =====================================
+   LIVE CLOCK
+===================================== */
+
+function updateClock() {
+
+    const now = new Date();
+
+    clockEl.textContent =
+        now.toLocaleTimeString("en-IN");
+
+    dateEl.textContent =
+        now.toLocaleDateString("en-IN",{
+            day:"2-digit",
+            month:"short",
+            year:"numeric"
+        });
+}
+
+updateClock();
+
+setInterval(updateClock,1000);
+
+
+/* =====================================
+   FEMALE VOICE ENGINE
+===================================== */
 
 let femaleVoice = null;
 
@@ -190,8 +886,7 @@ function loadFemaleVoice() {
 
     const voices = speechSynthesis.getVoices();
 
-    // Preferred female voices
-    const preferredVoices = [
+    const preferred = [
         "Microsoft Heera",
         "Microsoft Neerja",
         "Google UK English Female",
@@ -200,50 +895,53 @@ function loadFemaleVoice() {
         "Google US English"
     ];
 
-    // Find preferred voice
     femaleVoice = null;
 
-    for (const preferred of preferredVoices) {
+    for (const name of preferred) {
 
-        femaleVoice = voices.find(voice =>
-            voice.name.toLowerCase().includes(
-                preferred.toLowerCase()
+        femaleVoice = voices.find(v =>
+            v.name.toLowerCase().includes(
+                name.toLowerCase()
             )
         );
 
         if (femaleVoice) break;
     }
 
-    // Female-sounding voice fallback
     if (!femaleVoice) {
 
-        femaleVoice = voices.find(voice =>
-            /female|zira|heera|neerja|samantha/i.test(voice.name) &&
-            voice.lang.toLowerCase().startsWith("en")
-        );
-    }
-
-    // English fallback
-    if (!femaleVoice) {
-        femaleVoice = voices.find(voice =>
-            voice.lang.toLowerCase() === "en-in"
+        femaleVoice = voices.find(v =>
+            /female|zira|heera|neerja|samantha/i.test(v.name) &&
+            v.lang.toLowerCase().startsWith("en")
         );
     }
 
     if (!femaleVoice) {
-        femaleVoice = voices.find(voice =>
-            voice.lang.toLowerCase().startsWith("en")
+
+        femaleVoice = voices.find(v =>
+            v.lang.toLowerCase() === "en-in"
+        );
+    }
+
+    if (!femaleVoice) {
+
+        femaleVoice = voices.find(v =>
+            v.lang.toLowerCase().startsWith("en")
         );
     }
 }
 
-// Load voices (Chrome may load them asynchronously)
 if (window.speechSynthesis) {
 
     loadFemaleVoice();
 
     speechSynthesis.onvoiceschanged = loadFemaleVoice;
 }
+
+
+/* =====================================
+   SPEAK FUNCTION
+===================================== */
 
 function speak(message) {
 
@@ -254,9 +952,9 @@ function speak(message) {
 
     speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(message);
+    const utterance =
+        new SpeechSynthesisUtterance(message);
 
-    // Female AI voice settings
     utterance.lang = "en-IN";
     utterance.pitch = 1.12;
     utterance.rate = 0.90;
@@ -275,20 +973,20 @@ function speak(message) {
 
         speaking = true;
 
+        voiceState.textContent = "SPEAKING";
+
         eye.classList.add("talk");
 
-        stopBtn.textContent = "⏹ STOPPING";
-
-        status("ULTRON FEMALE AI SPEAKING...");
+        status("ULTRON AI SPEAKING...");
     };
 
     utterance.onend = () => {
 
         speaking = false;
 
-        eye.classList.remove("talk");
+        voiceState.textContent = "READY";
 
-        stopBtn.textContent = "STOP";
+        eye.classList.remove("talk");
 
         resumeListening();
     };
@@ -297,9 +995,9 @@ function speak(message) {
 
         speaking = false;
 
-        eye.classList.remove("talk");
+        voiceState.textContent = "READY";
 
-        stopBtn.textContent = "STOP";
+        eye.classList.remove("talk");
 
         resumeListening();
     };
@@ -308,62 +1006,79 @@ function speak(message) {
 }
 
 
-/* =========================================
+/* =====================================
    STATUS AND CHAT
-========================================= */
+===================================== */
 
 function status(message) {
     statusEl.textContent = message;
 }
 
-function addMessage(message, type) {
+function addMessage(message,type) {
+
     const div = document.createElement("div");
 
     div.className = "msg " + type;
+
     div.textContent = message;
 
     log.appendChild(div);
+
     log.scrollTop = log.scrollHeight;
 
     return div;
 }
 
 function clearInterim() {
+
     if (interimMessage) {
+
         interimMessage.remove();
+
         interimMessage = null;
     }
 }
 
-/* =========================================
+
+/* =====================================
    STOP VOICE
-========================================= */
+===================================== */
 
 function stopVoice() {
-    if ("speechSynthesis" in window) {
+
+    if (window.speechSynthesis) {
         speechSynthesis.cancel();
     }
 
     speaking = false;
+
+    voiceState.textContent = "READY";
 
     eye.classList.remove("talk");
 
     stopBtn.textContent = "STOP";
 }
 
-/* =========================================
-   CONTINUOUS LISTENING
-========================================= */
+
+/* =====================================
+   MICROPHONE LISTENING
+===================================== */
 
 function setListening(value) {
+
     listening = value;
 
-    mic.classList.toggle("on", value);
-    eye.classList.toggle("listen", value);
+    mic.classList.toggle("on",value);
+
+    eye.classList.toggle("listen",value);
 
     mic.textContent = value
         ? "🔴 LISTENING"
         : "🎤 MIC";
+
+    micState.textContent = value
+        ? "LISTENING"
+        : "STANDBY";
 
     if (value) {
         status("LISTENING... SPEAK YOUR COMMAND");
@@ -371,6 +1086,7 @@ function setListening(value) {
 }
 
 function scheduleRestart() {
+
     clearTimeout(restartTimer);
 
     if (!shouldListen || speaking || !recognition) {
@@ -378,69 +1094,96 @@ function scheduleRestart() {
     }
 
     restartTimer = setTimeout(() => {
+
         if (!shouldListen || speaking || listening) {
             return;
         }
 
         try {
+
             recognition.start();
-        } catch (error) {
+
+        } catch(error) {
+
             scheduleRestart();
         }
 
-    }, 600);
+    },700);
 }
 
 function resumeListening() {
+
     if (shouldListen && !speaking && !listening) {
+
         scheduleRestart();
+
     } else if (!shouldListen) {
+
         status("SYSTEM READY.");
     }
 }
 
 function stopListening() {
+
     shouldListen = false;
 
     clearTimeout(restartTimer);
+
     clearInterim();
 
     if (recognition && listening) {
+
         try {
             recognition.stop();
-        } catch (error) {}
+        } catch(error) {}
     }
 
     setListening(false);
+
     status("MICROPHONE LISTENING STOPPED.");
 }
 
+
+/* =====================================
+   START MICROPHONE
+===================================== */
+
 async function startListening() {
+
     if (!recognition) {
+
         status("VOICE RECOGNITION NOT SUPPORTED.");
+
         return;
     }
 
     if (!window.isSecureContext) {
+
         status("USE HTTPS OR LOCALHOST.");
+
         addMessage(
-            "Microphone requires HTTPS or localhost. Open this project using VS Code Live Server.",
+            "Microphone access requires HTTPS or localhost. Run this project using VS Code Live Server.",
             "bot"
         );
+
         return;
     }
 
     if (!microphoneGranted) {
+
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: true
-            });
+
+            const stream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio:true
+                });
 
             stream.getTracks().forEach(track => track.stop());
 
             microphoneGranted = true;
 
-        } catch (error) {
+        } catch(error) {
+
             status("MICROPHONE PERMISSION DENIED.");
 
             addMessage(
@@ -457,84 +1200,32 @@ async function startListening() {
     shouldListen = true;
 
     if (!listening) {
+
         try {
+
             recognition.start();
-        } catch (error) {
+
+        } catch(error) {
+
             scheduleRestart();
         }
     }
 }
 
-/* =========================================
-   ULTRON VOICE RESPONSE
-========================================= */
 
-function speak(message) {
-    if (!voiceEnabled || !window.speechSynthesis) {
-        resumeListening();
-        return;
-    }
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(message);
-
-    utterance.lang = "en-IN";
-    utterance.pitch = 0.65;
-    utterance.rate = 0.95;
-    utterance.volume = 1;
-
-    const voices = speechSynthesis.getVoices();
-
-    const selectedVoice =
-        voices.find(v => v.lang === "en-IN") ||
-        voices.find(v => v.lang.startsWith("en"));
-
-    if (selectedVoice) {
-        utterance.voice = selectedVoice;
-    }
-
-    utterance.onstart = () => {
-        speaking = true;
-
-        eye.classList.add("talk");
-        stopBtn.textContent = "⏹ STOPPING";
-
-        status("ULTRON IS SPEAKING...");
-    };
-
-    utterance.onend = () => {
-        speaking = false;
-
-        eye.classList.remove("talk");
-        stopBtn.textContent = "STOP";
-
-        resumeListening();
-    };
-
-    utterance.onerror = () => {
-        speaking = false;
-
-        eye.classList.remove("talk");
-
-        resumeListening();
-    };
-
-    speechSynthesis.speak(utterance);
-}
-
-/* =========================================
-   CALCULATOR
-========================================= */
+/* =====================================
+   CALCULATOR ENGINE
+===================================== */
 
 function calculate(expression) {
+
     const tokens = expression.match(
         /\d+(?:\.\d+)?|[()+\-*/%]/g
     );
 
     if (
         !tokens ||
-        tokens.join("") !== expression.replace(/\s/g, "")
+        tokens.join("") !== expression.replace(/\s/g,"")
     ) {
         throw new Error("Invalid calculation");
     }
@@ -542,9 +1233,11 @@ function calculate(expression) {
     let position = 0;
 
     function primary() {
+
         const token = tokens[position++];
 
         if (token === "(") {
+
             const value = add();
 
             if (tokens[position++] !== ")") {
@@ -555,6 +1248,7 @@ function calculate(expression) {
         }
 
         if (token === "+") return primary();
+
         if (token === "-") return -primary();
 
         if (!token || !/^\d/.test(token)) {
@@ -565,13 +1259,19 @@ function calculate(expression) {
     }
 
     function multiply() {
+
         let value = primary();
 
-        while (["*", "/", "%"].includes(tokens[position])) {
+        while (["*","/","%"].includes(tokens[position])) {
+
             const op = tokens[position++];
+
             const right = primary();
 
-            if ((op === "/" || op === "%") && right === 0) {
+            if (
+                (op === "/" || op === "%") &&
+                right === 0
+            ) {
                 throw Error("Cannot divide by zero");
             }
 
@@ -584,13 +1284,16 @@ function calculate(expression) {
     }
 
     function add() {
+
         let value = multiply();
 
         while (
             tokens[position] === "+" ||
             tokens[position] === "-"
         ) {
+
             const op = tokens[position++];
+
             const right = multiply();
 
             value = op === "+"
@@ -613,52 +1316,70 @@ function calculate(expression) {
     return Number(result.toFixed(8));
 }
 
-/* =========================================
+
+/* =====================================
    WEBSITE DATABASE
-========================================= */
+===================================== */
 
 const websites = {
-    google: "https://www.google.com",
-    youtube: "https://www.youtube.com",
-    github: "https://github.com",
-    gmail: "https://mail.google.com",
-    maps: "https://maps.google.com",
-    wikipedia: "https://www.wikipedia.org",
-    facebook: "https://www.facebook.com",
-    instagram: "https://www.instagram.com",
-    chatgpt: "https://chatgpt.com",
-    bing: "https://www.bing.com",
-    amazon: "https://www.amazon.in",
-    netflix: "https://www.netflix.com",
-    spotify: "https://open.spotify.com",
-    whatsapp: "https://web.whatsapp.com"
+
+    google:"https://www.google.com",
+    youtube:"https://www.youtube.com",
+    github:"https://github.com",
+    gmail:"https://mail.google.com",
+    maps:"https://maps.google.com",
+    wikipedia:"https://www.wikipedia.org",
+    facebook:"https://www.facebook.com",
+    instagram:"https://www.instagram.com",
+    chatgpt:"https://chatgpt.com",
+    bing:"https://www.bing.com",
+    amazon:"https://www.amazon.in",
+    netflix:"https://www.netflix.com",
+    spotify:"https://open.spotify.com",
+    whatsapp:"https://web.whatsapp.com"
+
 };
 
-function openWebsite(url, name) {
-    const tab = window.open(url, "_blank");
+function openWebsite(url,name) {
+
+    const tab = window.open(url,"_blank");
 
     if (!tab) {
+
         return "Your browser blocked the website. Allow pop-ups and try again.";
     }
 
     return "Opening " + name + ".";
 }
 
-/* =========================================
-   COMMAND ENGINE
-========================================= */
+
+/* =====================================
+   ULTRON JOKES
+===================================== */
 
 const jokes = [
+
     "I have calculated the probability of a joke. It is 100 percent.",
+
     "My circuits are working perfectly. Unlike your Wi-Fi.",
+
     "I do not sleep. I wait for the next command.",
-    "Human intelligence is interesting. Artificial intelligence is faster at calculations."
+
+    "Human intelligence is interesting. Artificial intelligence is faster at calculations.",
+
+    "I am Ultron. Even your calculator fears my mathematics."
+
 ];
+
+
+/* =====================================
+   COMMAND ENGINE
+===================================== */
 
 function executeCommand(raw) {
 
     const q = raw.toLowerCase().trim()
-        .replace(/[.!?]+$/, "");
+        .replace(/[.!?]+$/,"");
 
     if (!q) {
         return "Please give me a command.";
@@ -667,66 +1388,79 @@ function executeCommand(raw) {
     /* GREETINGS */
 
     if (/^(hello|hi|hey|good morning|good evening)\b/.test(q)) {
+
         return "Greetings. Ultron systems are online. I am listening.";
     }
 
     /* IDENTITY */
 
     if (/who are you|your name/.test(q)) {
-        return "I am Ultron, your personal voice assistant.";
+
+        return "I am Ultron, your personal artificial intelligence assistant.";
     }
 
+    /* HOW ARE YOU */
+
     if (/how are you/.test(q)) {
+
         return "All systems are operational. Ready for your command.";
     }
 
     /* TIME */
 
-    if (/time/.test(q)) {
+    if (/\btime\b/.test(q)) {
+
         return "The current time is " +
             new Date().toLocaleTimeString();
     }
 
     /* DATE */
 
-    if (/date|today|what day/.test(q)) {
+    if (/\b(date|today|what day)\b/.test(q)) {
+
         return "Today is " +
-            new Date().toLocaleDateString("en-IN", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric"
+            new Date().toLocaleDateString("en-IN",{
+                weekday:"long",
+                year:"numeric",
+                month:"long",
+                day:"numeric"
             });
     }
 
     /* JOKES */
 
     if (/joke/.test(q)) {
-        return jokes[Math.floor(Math.random() * jokes.length)];
+
+        return jokes[Math.floor(Math.random()*jokes.length)];
     }
 
     /* STOP SPEAKING */
 
     if (/^(stop speaking|silence|be quiet|shut up)$/.test(q)) {
+
         stopVoice();
+
         return "Voice response stopped.";
     }
 
     /* STOP LISTENING */
 
     if (/^(stop listening|disable microphone)$/.test(q)) {
+
         stopListening();
+
         return "Microphone listening disabled.";
     }
 
     /* MUTE */
 
     if (/^(mute|voice off|disable voice)$/.test(q)) {
+
         voiceEnabled = false;
 
         stopVoice();
 
-        voiceToggle.textContent = "🔇 Voice OFF";
+        voiceToggle.textContent = "🔇 VOICE OFF";
 
         return "Voice response disabled.";
     }
@@ -734,9 +1468,10 @@ function executeCommand(raw) {
     /* UNMUTE */
 
     if (/^(unmute|voice on|enable voice)$/.test(q)) {
+
         voiceEnabled = true;
 
-        voiceToggle.textContent = "🔊 Voice ON";
+        voiceToggle.textContent = "🔊 VOICE ON";
 
         return "Voice response enabled.";
     }
@@ -744,6 +1479,7 @@ function executeCommand(raw) {
     /* CLEAR CHAT */
 
     if (/^(clear chat|reset chat)$/.test(q)) {
+
         log.innerHTML = "";
 
         return "Conversation cleared.";
@@ -752,7 +1488,8 @@ function executeCommand(raw) {
     /* HELP */
 
     if (/^(help|commands|what can you do)$/.test(q)) {
-        return "I can open websites, search Google, find YouTube videos, calculate numbers, tell jokes, announce the date and time, and control my microphone and voice.";
+
+        return "I can open websites, search Google, find YouTube videos, calculate numbers, tell jokes, announce date and time, and control my microphone and voice.";
     }
 
     /* OPEN WEBSITE */
@@ -762,15 +1499,20 @@ function executeCommand(raw) {
     );
 
     if (openMatch) {
-        const name = openMatch[1].trim().replace(/\s+/g, "");
+
+        const name = openMatch[1]
+            .trim()
+            .replace(/\s+/g,"");
 
         if (websites[name]) {
-            return openWebsite(websites[name], name);
+
+            return openWebsite(websites[name],name);
         }
 
-        const domain = name.replace(/^https?:\/\//, "");
+        const domain = name.replace(/^https?:\/\//,"");
 
         if (/^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(domain)) {
+
             return openWebsite(
                 "https://" + domain,
                 domain
@@ -787,11 +1529,13 @@ function executeCommand(raw) {
     );
 
     if (searchMatch) {
+
         const query = searchMatch[1];
 
         return openWebsite(
             "https://www.google.com/search?q=" +
             encodeURIComponent(query),
+
             "Google search for " + query
         );
     }
@@ -803,11 +1547,13 @@ function executeCommand(raw) {
     );
 
     if (playMatch) {
+
         const query = playMatch[1];
 
         return openWebsite(
             "https://www.youtube.com/results?search_query=" +
             encodeURIComponent(query),
+
             "YouTube results for " + query
         );
     }
@@ -815,23 +1561,32 @@ function executeCommand(raw) {
     /* CALCULATOR */
 
     let expression = q
-        .replace(/^(calculate|calculator|calc|what is|what's|solve)\s+/, "")
-        .replace(/\bmultiplied by\b/g, "*")
-        .replace(/\btimes\b/g, "*")
-        .replace(/\bdivided by\b/g, "/")
-        .replace(/\bplus\b/g, "+")
-        .replace(/\bminus\b/g, "-")
-        .replace(/\bmodulo\b/g, "%")
-        .replace(/\s+/g, "");
+
+        .replace(
+            /^(calculate|calculator|calc|what is|what's|solve)\s+/,
+            ""
+        )
+
+        .replace(/\bmultiplied by\b/g,"*")
+        .replace(/\btimes\b/g,"*")
+        .replace(/\bdivided by\b/g,"/")
+        .replace(/\bplus\b/g,"+")
+        .replace(/\bminus\b/g,"-")
+        .replace(/\bmodulo\b/g,"%")
+        .replace(/\s+/g,"");
 
     if (
         /^[\d.+\-*/()%]+$/.test(expression) &&
         /\d/.test(expression) &&
         /[+\-*/%]/.test(expression)
     ) {
+
         try {
+
             return "The answer is " + calculate(expression);
-        } catch (error) {
+
+        } catch(error) {
+
             return "I could not calculate that expression.";
         }
     }
@@ -839,32 +1594,41 @@ function executeCommand(raw) {
     return "I heard you, but I do not recognize that command. Say help for available commands.";
 }
 
-/* =========================================
-   COMMAND RESPONSE
-========================================= */
+
+/* =====================================
+   HANDLE COMMAND
+===================================== */
 
 function handleCommand(command) {
 
     if (!command.trim()) return;
 
-    addMessage(command, "me");
+    addMessage(command,"me");
+
+    commandState.textContent = "PROCESSING";
 
     const response = executeCommand(command);
 
-    addMessage(response, "bot");
+    addMessage(response,"bot");
+
+    commandState.textContent = "COMPLETED";
 
     if (voiceEnabled) {
+
         speak(response);
+
     } else {
+
         resumeListening();
     }
 }
 
-/* =========================================
-   TEXT INPUT
-========================================= */
 
-document.getElementById("form").addEventListener("submit", event => {
+/* =====================================
+   TEXT INPUT
+===================================== */
+
+form.addEventListener("submit",event => {
 
     event.preventDefault();
 
@@ -875,26 +1639,32 @@ document.getElementById("form").addEventListener("submit", event => {
     handleCommand(command);
 });
 
-/* =========================================
-   SPEECH RECOGNITION ENGINE
-========================================= */
+
+/* =====================================
+   SPEECH RECOGNITION
+===================================== */
 
 if (SpeechRecognition) {
 
     recognition = new SpeechRecognition();
 
     recognition.lang = "en-IN";
+
     recognition.continuous = false;
+
     recognition.interimResults = true;
+
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
+
         setListening(true);
     };
 
     recognition.onresult = event => {
 
         let interim = "";
+
         let finalText = "";
 
         for (
@@ -902,12 +1672,16 @@ if (SpeechRecognition) {
             i < event.results.length;
             i++
         ) {
+
             const transcript =
                 event.results[i][0].transcript;
 
             if (event.results[i].isFinal) {
+
                 finalText += transcript;
+
             } else {
+
                 interim += transcript;
             }
         }
@@ -917,16 +1691,19 @@ if (SpeechRecognition) {
         if (interim) {
 
             if (!interimMessage) {
+
                 interimMessage = addMessage(
                     interim,
                     "me interim"
                 );
+
             } else {
+
                 interimMessage.textContent = interim;
             }
         }
 
-        /* EXECUTE FINAL COMMAND */
+        /* FINAL COMMAND */
 
         if (finalText.trim()) {
 
@@ -944,6 +1721,7 @@ if (SpeechRecognition) {
             event.error === "not-allowed" ||
             event.error === "service-not-allowed"
         ) {
+
             shouldListen = false;
 
             setListening(false);
@@ -965,10 +1743,12 @@ if (SpeechRecognition) {
         }
 
         if (event.error === "network") {
+
             status("SPEECH NETWORK ERROR. CHECK INTERNET.");
         }
 
         if (event.error === "no-speech") {
+
             status("NO SPEECH DETECTED. LISTENING AGAIN...");
         }
     };
@@ -980,13 +1760,14 @@ if (SpeechRecognition) {
         setListening(false);
 
         if (shouldListen && !speaking) {
+
             scheduleRestart();
         }
     };
 
-    /* MICROPHONE BUTTON */
+    /* MIC BUTTON */
 
-    mic.addEventListener("click", () => {
+    mic.addEventListener("click",() => {
 
         if (shouldListen) {
 
@@ -1005,11 +1786,12 @@ if (SpeechRecognition) {
     status("USE GOOGLE CHROME OR MICROSOFT EDGE.");
 }
 
-/* =========================================
-   STOP BUTTON
-========================================= */
 
-stopBtn.addEventListener("click", () => {
+/* =====================================
+   STOP BUTTON
+===================================== */
+
+stopBtn.addEventListener("click",() => {
 
     stopVoice();
 
@@ -1020,61 +1802,74 @@ stopBtn.addEventListener("click", () => {
     );
 });
 
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown",event => {
 
     if (event.key === "Escape") {
+
         stopVoice();
     }
 });
 
-/* =========================================
-   VOICE TOGGLE
-========================================= */
 
-voiceToggle.addEventListener("click", () => {
+/* =====================================
+   VOICE TOGGLE
+===================================== */
+
+voiceToggle.addEventListener("click",() => {
 
     voiceEnabled = !voiceEnabled;
 
     voiceToggle.textContent = voiceEnabled
-        ? "🔊 Voice ON"
-        : "🔇 Voice OFF";
+        ? "🔊 VOICE ON"
+        : "🔇 VOICE OFF";
 
     if (!voiceEnabled) {
+
         stopVoice();
     }
 });
 
-/* =========================================
-   CLEAR CHAT
-========================================= */
 
-document.getElementById("clear").addEventListener("click", () => {
+/* =====================================
+   CLEAR CHAT
+===================================== */
+
+document.getElementById("clear")
+.addEventListener("click",() => {
 
     log.innerHTML = "";
 
     addMessage(
-        "Conversation cleared. Ultron is ready.",
+        "Conversation cleared. ULTRON is ready.",
         "bot"
     );
+
+    commandState.textContent = "WAITING";
 });
 
-/* =========================================
+
+/* =====================================
    SUGGESTED COMMANDS
-========================================= */
+===================================== */
 
 const commands = [
+
     "Hello Ultron",
+    "Who are you?",
+    "How are you?",
     "What time is it?",
     "What is today's date?",
     "Open YouTube",
     "Open Google",
     "Open GitHub",
     "Open Instagram",
+    "Open ChatGPT",
     "Search artificial intelligence",
     "Play relaxing music",
     "Calculate 25 times 4",
     "Tell me a joke",
     "Help"
+
 ];
 
 const chips = document.getElementById("chips");
@@ -1085,25 +1880,28 @@ commands.forEach(command => {
 
     button.textContent = command;
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click",() => {
+
         handleCommand(command);
     });
 
     chips.appendChild(button);
 });
 
-/* =========================================
+
+/* =====================================
    INITIALIZATION
-========================================= */
+===================================== */
 
 addMessage(
-    "ULTRON AI ONLINE. Systems initialized. Press MIC, allow microphone access, and speak your command. I am ready.",
+    "ULTRON AI ONLINE. Welcome to your advanced command centre. Press MIC, allow microphone access, and speak your command. All systems are operational.",
     "bot"
 );
 
 status("SYSTEM READY.");
 
 if (window.speechSynthesis) {
+
     speechSynthesis.getVoices();
 }
 
